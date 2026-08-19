@@ -15,28 +15,61 @@ local UNCOUNTABLE = {
   staff = true,
 }
 
---- singular -> plural. Includes words the rules below cannot round-trip
---- (a generic "[sxz]es" singular rule would break -se words like houses/cases).
+--- singular -> plural. Includes words the rules below cannot round-trip:
+--- - a generic "[sxz]es" singular rule would break -se words like houses/cases
+--- - -ve nouns (curve, wave, …) would be mangled by the -ves rules; that
+---   ambiguity with wolf/wolves is inherent to English, so further cases
+---   (`cafe` → `caves`) are the user's to fix via the `irregulars` option
+--- - -oe nouns (shoe, toe, …) would be clipped by the (o)es rule
+--- - basis/analysis/diagnosis follow ActiveSupport, so `bases` singularizes
+---   to `basis`; a `Base` model needs `irregulars = { base = "bases" }`
 local IRREGULARS = {
   alias = "aliases",
+  analysis = "analyses",
+  archive = "archives",
+  basis = "bases",
   bonus = "bonuses",
   bus = "buses",
+  calorie = "calories",
   campus = "campuses",
+  canoe = "canoes",
   child = "children",
+  cookie = "cookies",
   criterion = "criteria",
+  curve = "curves",
   datum = "data",
+  diagnosis = "diagnoses",
+  doe = "does",
+  echo = "echoes",
+  foe = "foes",
   foot = "feet",
   goose = "geese",
+  groove = "grooves",
+  hero = "heroes",
+  hive = "hives",
+  hoe = "hoes",
   man = "men",
   medium = "media",
   mouse = "mice",
+  move = "moves",
   movie = "movies",
+  nerve = "nerves",
+  oboe = "oboes",
   person = "people",
+  potato = "potatoes",
   quiz = "quizzes",
+  reserve = "reserves",
+  shoe = "shoes",
+  sleeve = "sleeves",
   status = "statuses",
+  toe = "toes",
+  tomato = "tomatoes",
   tooth = "teeth",
+  valve = "valves",
   virus = "viruses",
+  wave = "waves",
   woman = "women",
+  zombie = "zombies",
 }
 
 local PLURAL_RULES = {
@@ -56,6 +89,7 @@ local SINGULAR_RULES = {
   { "([cs]h)es$", "%1" },
   { "(ss)es$", "%1" },
   { "([xz])es$", "%1" },
+  { "(o)es$", "%1" }, -- heroes/tomatoes; -oe nouns (shoes) are IRREGULARS escapes
   { "([^s])s$", "%1" },
 }
 
@@ -137,7 +171,16 @@ function M.singularize(word, extra)
   if special then
     return head .. special
   end
+  -- already a known singular (status, curve, analysis): leave it alone rather
+  -- than letting a rule mangle it (status -> statu)
+  if (extra and extra[last]) or IRREGULARS[last] then
+    return word
+  end
   return head .. apply_rules(last, SINGULAR_RULES)
 end
+
+-- exposed for the specs, which round-trip every entry
+M.IRREGULARS = IRREGULARS
+M.UNCOUNTABLE = UNCOUNTABLE
 
 return M

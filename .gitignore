@@ -1,2 +1,4 @@
 .claude
 .mcp.json
+.DS_Store
+doc/tags

@@ -1,0 +1,80 @@
+*rails_navigation.txt*    Navigate between related files in a Rails project
+
+==============================================================================
+CONTENTS                                              *rails_navigation-contents*
+
+  1. Introduction ......................... |rails_navigation-introduction|
+  2. Requirements ......................... |rails_navigation-requirements|
+  3. Usage ................................ |rails_navigation-usage|
+  4. Configuration ........................ |rails_navigation-configuration|
+
+==============================================================================
+1. INTRODUCTION                                   *rails_navigation-introduction*
+
+From the current file, rails_navigation.nvim detects its Rails entity (model,
+controller, view, or RSpec spec) and opens a snacks.nvim picker with the
+files related to it. Ruby files that match none of those patterns fall back
+to generic `app/` <-> `spec/` path mirroring
+(`app/abc/xyz.rb` <-> `spec/abc/xyz_spec.rb`).
+
+What the picker shows (in order):
+
+  Model                  model spec, controllers, views
+  Controller             controller/request/system/feature specs, model, views
+  Model spec             the model
+  Controller-ish spec    the controller (includes `spec/requests/`,
+                         `spec/system/`, `spec/features/`)
+  View                   specs, controllers, model
+  View spec              the resource's views
+  Other `app/**.rb`      its mirrored spec
+  Other `spec/**_spec.rb`  its mirrored source
+
+Namespaced resources (`app/controllers/admin/…`) are found naturally, and
+files inside the current file's namespace are listed before the others.
+RSpec structure only (`spec/`, not Minitest's `test/`).
+
+==============================================================================
+2. REQUIREMENTS                                   *rails_navigation-requirements*
+
+- Neovim >= 0.10
+- folke/snacks.nvim (the picker)
+- nvim-lua/plenary.nvim (async file searches)
+- ripgrep (`rg` on `PATH`; used to find the related files)
+
+==============================================================================
+3. USAGE                                                 *rails_navigation-usage*
+
+                                                              *:RailsNavigation*
+:RailsNavigation
+    Detect the Rails entity of the current buffer and open a picker with its
+    related files. The searches run asynchronously; ripgrep failures are
+    reported with |vim.notify()|.
+
+Example mapping: >lua
+    vim.keymap.set("n", "<leader>rl", "<cmd>RailsNavigation<cr>",
+      { desc = "Rails: related files" })
+<
+==============================================================================
+4. CONFIGURATION                                 *rails_navigation-configuration*
+
+Calling `setup()` is optional. Defaults: >lua
+
+    require("rails_navigation").setup({
+      -- extra singular -> plural inflections for names the built-in
+      -- inflector gets wrong, e.g. { octopus = "octopi" }
+      irregulars = {},
+      -- options merged into the snacks picker call (layout, title, keys, ...)
+      picker = {},
+    })
+<
+The built-in inflector covers regular English pluralization plus common
+irregulars. For app-specific names it gets wrong (Rails' own inflector has
+the same quirks), add an entry to `irregulars`. Two notable cases:
+
+- `-ves` plurals are ambiguous (wolf/wolves vs curve/curves); common `-ve`
+  nouns are built in, others need an entry (e.g. `cafe = "caves"` if you
+  really name models that way).
+- `bases` singularizes to `basis` (ActiveSupport parity). For a `Base`
+  model, set `irregulars = { base = "bases" }`.
+
+vim:tw=78:ts=8:noet:ft=help:norl:

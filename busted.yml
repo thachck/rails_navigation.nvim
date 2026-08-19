@@ -1,0 +1,31 @@
+base: vim
+
+globals:
+  assert:
+    any: true
+  describe:
+    any: true
+  it:
+    any: true
+  setup:
+    any: true
+  teardown:
+    any: true
+  lazy_setup:
+    any: true
+  lazy_teardown:
+    any: true
+  before_each:
+    any: true
+  after_each:
+    any: true
+  pending:
+    any: true
+  finally:
+    any: true
+  stub:
+    any: true
+  spy:
+    any: true
+  mock:
+    any: true

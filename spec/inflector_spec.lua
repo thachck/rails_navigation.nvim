@@ -28,6 +28,21 @@ describe("inflector", function()
     { "case", "cases" },
     { "response", "responses" },
     { "license", "licenses" },
+    -- -ve nouns: IRREGULARS escapes from the -ves singular rules (curves -> curf)
+    { "curve", "curves" },
+    { "wave", "waves" },
+    { "move", "moves" },
+    { "archive", "archives" },
+    -- -o nouns taking -oes, and the -oe escapes from the (o)es rule
+    { "hero", "heroes" },
+    { "tomato", "tomatoes" },
+    { "shoe", "shoes" },
+    { "toe", "toes" },
+    -- -ie nouns: escapes from the ies rule (cookies -> cooky)
+    { "cookie", "cookies" },
+    { "zombie", "zombies" },
+    -- Latin
+    { "analysis", "analyses" },
     -- multi-word: only the last segment is inflected
     { "blog_post", "blog_posts" },
     { "sales_person", "sales_people" },
@@ -45,8 +60,34 @@ describe("inflector", function()
     end
   end)
 
+  it("round-trips every built-in irregular", function()
+    for singular, plural in pairs(inflector.IRREGULARS) do
+      assert.are.equal(plural, inflector.pluralize(singular))
+      assert.are.equal(singular, inflector.singularize(plural))
+    end
+  end)
+
+  it("leaves words that are already singular alone", function()
+    -- singularize used to mangle these via the generic rules (status -> statu)
+    for singular in pairs(inflector.IRREGULARS) do
+      assert.are.equal(singular, inflector.singularize(singular))
+    end
+  end)
+
+  it("singularizes -oes words not in the irregulars table", function()
+    -- the (o)es rule; the pluralize side stays the default +s (torpedos),
+    -- matching Rails' own -o quirks
+    assert.are.equal("torpedo", inflector.singularize("torpedoes"))
+    assert.are.equal("volcano", inflector.singularize("volcanoes"))
+  end)
+
+  it("singularizes bases to basis (ActiveSupport parity), overridable for a Base model", function()
+    assert.are.equal("basis", inflector.singularize("bases"))
+    assert.are.equal("base", inflector.singularize("bases", { base = "bases" }))
+  end)
+
   it("keeps uncountables unchanged", function()
-    for _, word in ipairs({ "sheep", "fish", "series", "species", "equipment" }) do
+    for word in pairs(inflector.UNCOUNTABLE) do
       assert.are.equal(word, inflector.pluralize(word))
       assert.are.equal(word, inflector.singularize(word))
     end

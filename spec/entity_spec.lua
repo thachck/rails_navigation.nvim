@@ -31,6 +31,10 @@ describe("entity.detect", function()
       "spec/controllers/users_controller_spec.rb",
       { type = "controller_spec", singular = "user", plural = "users", namespace = "" },
     },
+    {
+      "spec/controllers/admin/users_controller_spec.rb",
+      { type = "controller_spec", singular = "user", plural = "users", namespace = "admin" },
+    },
     { "spec/requests/users_spec.rb", { type = "request_spec", singular = "user", plural = "users", namespace = "" } },
     -- the _controller_spec suffix must take precedence over the plain _spec suffix
     {
@@ -41,9 +45,24 @@ describe("entity.detect", function()
       "spec/requests/admin/users_spec.rb",
       { type = "request_spec", singular = "user", plural = "users", namespace = "admin" },
     },
+    -- system and feature specs are controller-shaped, like request specs
+    { "spec/system/users_spec.rb", { type = "request_spec", singular = "user", plural = "users", namespace = "" } },
+    {
+      "spec/system/admin/users_spec.rb",
+      { type = "request_spec", singular = "user", plural = "users", namespace = "admin" },
+    },
+    { "spec/features/users_spec.rb", { type = "request_spec", singular = "user", plural = "users", namespace = "" } },
+    {
+      "spec/features/users_controller_spec.rb",
+      { type = "request_spec", singular = "user", plural = "users", namespace = "" },
+    },
     {
       "spec/views/users/index.html.erb_spec.rb",
       { type = "view_spec", singular = "user", plural = "users", namespace = "" },
+    },
+    {
+      "spec/views/admin/users/show.html.erb_spec.rb",
+      { type = "view_spec", singular = "user", plural = "users", namespace = "admin" },
     },
     -- generic fallback: app/abc/xyz.rb <-> spec/abc/xyz_spec.rb
     {
@@ -63,6 +82,16 @@ describe("entity.detect", function()
     {
       "app/controllers/concerns/authentication.rb",
       { type = "generic", singular = "authentication", plural = "authentication", namespace = "controllers/concerns" },
+    },
+    -- model concerns are explicitly guarded into the same generic fallback
+    -- (their filenames would otherwise match the bare .rb model suffix)
+    {
+      "app/models/concerns/commentable.rb",
+      { type = "generic", singular = "commentable", plural = "commentable", namespace = "models/concerns" },
+    },
+    {
+      "spec/models/concerns/commentable_spec.rb",
+      { type = "generic_spec", singular = "commentable", plural = "commentable", namespace = "models/concerns" },
     },
     { "app/foo.rb", { type = "generic", singular = "foo", plural = "foo", namespace = "" } },
     {
@@ -91,6 +120,7 @@ describe("entity.detect", function()
     "config/routes.rb",
     "lib/tasks/foo.rake",
     "app/views/index.html.erb", -- not .rb, so no generic fallback either
+    "spec/views/users/notes.txt", -- has a parent dir, but isn't a *_spec.rb
     "spec/models/user.rb", -- not *_spec.rb
     "spec/spec_helper.rb",
   }

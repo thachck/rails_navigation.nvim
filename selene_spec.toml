@@ -1,0 +1,4 @@
+# Lint config for spec/ — the busted test globals must not leak into the
+# lint of lua/ and plugin/, so specs get their own selene invocation:
+#   selene --config selene_spec.toml spec
+std = "busted"

@@ -1,4 +1,6 @@
 --- snacks.nvim picker integration.
+local util = require("rails_navigation.util")
+
 local M = {}
 
 --- Items are pre-sorted (tests, controller, model, views, source); snacks preserves
@@ -8,13 +10,18 @@ local M = {}
 ---@param root string
 ---@return table[] # snacks.picker.finder.Item[]
 function M.build_items(related, root)
+  local width = 0
+  for _, r in ipairs(related) do
+    width = math.max(width, #r.label)
+  end
   local items = {}
   for _, r in ipairs(related) do
-    local relpath = r.file:sub(#root + 2)
     items[#items + 1] = {
-      text = r.label .. " " .. relpath,
+      -- the label word comes first so typing "spec"/"view"/"model" in the
+      -- prompt filters the list by kind — intentional, keep it
+      text = r.label .. " " .. util.relpath(root, r.file),
       file = r.file,
-      label = ("%-10s"):format(r.label),
+      label = ("%-" .. width .. "s"):format(r.label),
     }
   end
   return items

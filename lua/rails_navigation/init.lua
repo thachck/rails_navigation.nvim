@@ -9,7 +9,13 @@ M.config = {
 
 ---@param opts? table
 function M.setup(opts)
-  M.config = vim.tbl_deep_extend("force", M.config, opts or {})
+  opts = opts or {}
+  for key in pairs(opts) do
+    if M.config[key] == nil then
+      vim.notify(("rails_navigation: unknown setup option %q"):format(key), vim.log.levels.WARN)
+    end
+  end
+  M.config = vim.tbl_deep_extend("force", M.config, opts)
 end
 
 --- Detect the Rails entity of the current buffer and open a picker of related files.
@@ -19,8 +25,19 @@ function M.navigate()
     return
   end
 
+  local ok, a = pcall(require, "plenary.async")
+  if not ok then
+    vim.notify("rails_navigation: plenary.nvim is required", vim.log.levels.ERROR)
+    return
+  end
+
   if vim.fn.executable("rg") ~= 1 then
     vim.notify("rails_navigation: ripgrep (rg) is required", vim.log.levels.ERROR)
+    return
+  end
+
+  if vim.bo.buftype ~= "" then
+    vim.notify("rails_navigation: current buffer is not a file", vim.log.levels.WARN)
     return
   end
 
@@ -38,19 +55,27 @@ function M.navigate()
     return
   end
 
-  local entity = require("rails_navigation.entity").detect(file:sub(#root + 2), M.config.irregulars)
+  local relpath = require("rails_navigation.util").relpath(root, file)
+  local entity = require("rails_navigation.entity").detect(relpath, M.config.irregulars)
   if not entity then
     vim.notify("rails_navigation: not a recognized Rails file", vim.log.levels.WARN)
     return
   end
 
-  local related = finder.related(entity, root, file)
-  if #related == 0 then
-    vim.notify("rails_navigation: no related files found", vim.log.levels.INFO)
-    return
-  end
-
-  require("rails_navigation.picker").show(entity, related, root, M.config.picker)
+  a.run(function()
+    local related, err = finder.related(entity, root, file)
+    a.util.scheduler() -- back on the main loop before any API calls
+    if err then
+      vim.notify("rails_navigation: " .. err, vim.log.levels.WARN)
+    end
+    if #related == 0 then
+      if not err then
+        vim.notify("rails_navigation: no related files found", vim.log.levels.INFO)
+      end
+      return
+    end
+    require("rails_navigation.picker").show(entity, related, root, M.config.picker)
+  end)
 end
 
 return M
