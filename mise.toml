@@ -1,0 +1,10 @@
+[env]
+_.path = ['{{config_root}}/node_modules/.bin', '{{env.HOME}}/.luarocks/bin']
+LUA_PATH = '{{env.HOME}}/.luarocks/share/lua/5.1/?.lua;{{env.HOME}}/.luarocks/share/lua/5.1/?/init.lua;;'
+LUA_CPATH = '{{env.HOME}}/.luarocks/lib/lua/5.1/?.so;;'
+
+[tools]
+node = "26.7.0"
+lua = "5.1"
+"aqua:JohnnyMorganz/StyLua" = "latest"
+"aqua:Kampfkarren/selene" = "latest"
