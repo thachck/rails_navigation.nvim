@@ -3,7 +3,8 @@
 Navigate between related files in a Ruby on Rails project. From the current
 file, the plugin detects its Rails entity (model, controller, view, or RSpec
 spec) and opens a [snacks.nvim](https://github.com/folke/snacks.nvim) picker
-with the files related to it.
+with the files related to it. Ruby files that match none of those patterns
+fall back to generic `app/` ↔ `spec/` path mirroring.
 
 ## Behavior
 
@@ -15,10 +16,17 @@ with the files related to it.
 | Controller spec (`spec/controllers/…`, `spec/requests/…`) | the controller |
 | View (`app/views/users/index.html.erb`) | specs → controller → model |
 | View spec (`spec/views/users/…`) | the resource's views |
+| Other `app/**.rb` file (`app/services/payment_processor.rb`) | its mirrored spec (`spec/services/payment_processor_spec.rb`) |
+| Other `spec/**_spec.rb` file | its mirrored source under `app/` |
 
 Notes:
 
 - RSpec structure only (`spec/`, not Minitest's `test/`).
+- Ruby files that match none of the specific patterns above (services,
+  helpers, jobs, mailers, concerns, …) fall back to path mirroring:
+  `app/abc/xyz.rb` ↔ `spec/abc/xyz_spec.rb`. The counterpart is searched at
+  or below the mirrored directory, so a spec that lives shallower than its
+  source is not matched.
 - Controller tests match both `spec/controllers/<plural>_controller_spec.rb`
   and request specs (`spec/requests/<plural>_spec.rb`,
   `spec/requests/<plural>_controller_spec.rb`).
@@ -49,7 +57,7 @@ below. lazy.nvim fetches the plugin from GitHub
 
 ```lua
 return {
-  "thachchau/rails_navigation.nvim",
+  "thachck/rails_navigation.nvim",
   dependencies = { "folke/snacks.nvim" },
   cmd = "RailsNavigation",
   keys = {

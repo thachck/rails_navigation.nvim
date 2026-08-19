@@ -45,6 +45,39 @@ describe("entity.detect", function()
       "spec/views/users/index.html.erb_spec.rb",
       { type = "view_spec", singular = "user", plural = "users", namespace = "" },
     },
+    -- generic fallback: app/abc/xyz.rb <-> spec/abc/xyz_spec.rb
+    {
+      "app/services/payment_processor.rb",
+      { type = "generic", singular = "payment_processor", plural = "payment_processor", namespace = "services" },
+    },
+    {
+      "app/services/billing/invoice_builder.rb",
+      { type = "generic", singular = "invoice_builder", plural = "invoice_builder", namespace = "services/billing" },
+    },
+    {
+      "app/helpers/users_helper.rb",
+      { type = "generic", singular = "users_helper", plural = "users_helper", namespace = "helpers" },
+    },
+    -- prefix matches the controller branch but the filename doesn't, so it
+    -- falls through to the generic fallback
+    {
+      "app/controllers/concerns/authentication.rb",
+      { type = "generic", singular = "authentication", plural = "authentication", namespace = "controllers/concerns" },
+    },
+    { "app/foo.rb", { type = "generic", singular = "foo", plural = "foo", namespace = "" } },
+    {
+      "spec/services/payment_processor_spec.rb",
+      { type = "generic_spec", singular = "payment_processor", plural = "payment_processor", namespace = "services" },
+    },
+    {
+      "spec/controllers/concerns/authentication_spec.rb",
+      {
+        type = "generic_spec",
+        singular = "authentication",
+        plural = "authentication",
+        namespace = "controllers/concerns",
+      },
+    },
   }
 
   for _, case in ipairs(cases) do
@@ -57,9 +90,7 @@ describe("entity.detect", function()
     "Gemfile",
     "config/routes.rb",
     "lib/tasks/foo.rake",
-    "app/helpers/users_helper.rb",
-    "app/views/index.html.erb", -- file directly under app/views has no resource dir
-    "app/controllers/concerns/authentication.rb", -- not *_controller.rb
+    "app/views/index.html.erb", -- not .rb, so no generic fallback either
     "spec/models/user.rb", -- not *_spec.rb
     "spec/spec_helper.rb",
   }

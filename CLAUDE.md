@@ -40,7 +40,9 @@ Call flow: `:RailsNavigation` → `init.navigate()` → `finder.rails_root()` �
 - `lua/rails_navigation/init.lua` — config (`irregulars`, `picker`) and the
   `navigate()` orchestration.
 - `lua/rails_navigation/entity.lua` — parses a Rails-root-relative path into a
-  `RailsEntity` (`type`, `singular`, `plural`, `namespace`).
+  `RailsEntity` (`type`, `singular`, `plural`, `namespace`); unmatched
+  `app/**.rb` / `spec/**_spec.rb` files fall back to generic `app/` ↔ `spec/`
+  path mirroring (`generic` / `generic_spec` types).
 - `lua/rails_navigation/finder.lua` — locates the Rails root (directory whose
   `config/application.rb` exists) and finds related files with ripgrep
   (`rg --files` plus `-g` globs, run synchronously via `vim.system`), so

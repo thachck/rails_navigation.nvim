@@ -30,6 +30,10 @@ describe("finder", function()
       "spec/models/user_spec.rb",
       "spec/controllers/users_controller_spec.rb",
       "spec/requests/users_spec.rb",
+      "app/services/payment_processor.rb",
+      "spec/services/payment_processor_spec.rb",
+      "app/foo.rb",
+      "spec/foo_spec.rb",
     })
   end)
 
@@ -109,6 +113,26 @@ describe("finder", function()
         { file = root .. "/app/views/admin/users/show.html.erb", label = "view" },
         { file = root .. "/app/views/users/_form.html.erb", label = "view" },
       }, rel)
+    end)
+
+    it("for a generic app file: its mirrored spec", function()
+      local processor =
+        { type = "generic", singular = "payment_processor", plural = "payment_processor", namespace = "services" }
+      local rel = finder.related(processor, root, root .. "/app/services/payment_processor.rb")
+      assert.are.same({ { file = root .. "/spec/services/payment_processor_spec.rb", label = "spec" } }, rel)
+    end)
+
+    it("for a generic spec: its mirrored source", function()
+      local processor =
+        { type = "generic_spec", singular = "payment_processor", plural = "payment_processor", namespace = "services" }
+      local rel = finder.related(processor, root, root .. "/spec/services/payment_processor_spec.rb")
+      assert.are.same({ { file = root .. "/app/services/payment_processor.rb", label = "source" } }, rel)
+    end)
+
+    it("for a generic file with an empty namespace: searches the whole mirrored tree", function()
+      local foo = { type = "generic", singular = "foo", plural = "foo", namespace = "" }
+      local rel = finder.related(foo, root, root .. "/app/foo.rb")
+      assert.are.same({ { file = root .. "/spec/foo_spec.rb", label = "spec" } }, rel)
     end)
 
     it("returns {} for a resource with no related files", function()

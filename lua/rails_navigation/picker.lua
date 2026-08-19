@@ -1,7 +1,7 @@
 --- snacks.nvim picker integration.
 local M = {}
 
---- Items are pre-sorted (tests, controller, model, views); snacks preserves
+--- Items are pre-sorted (tests, controller, model, views, source); snacks preserves
 --- insertion order on an empty prompt (sort_empty = false, sort by score then idx).
 --- The built-in "file" format renders item.label (SnacksPickerLabel) before the path.
 ---@param related RailsRelatedFile[]

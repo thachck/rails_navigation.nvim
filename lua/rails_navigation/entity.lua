@@ -4,7 +4,7 @@ local inflector = require("rails_navigation.inflector")
 local M = {}
 
 ---@class RailsEntity
----@field type "model"|"controller"|"view"|"model_spec"|"controller_spec"|"request_spec"|"view_spec"
+---@field type "model"|"controller"|"view"|"model_spec"|"controller_spec"|"request_spec"|"view_spec"|"generic"|"generic_spec"
 ---@field singular string e.g. "user"
 ---@field plural string e.g. "users"
 ---@field namespace string "" | "admin" | "admin/billing"
@@ -73,17 +73,15 @@ function M.detect(relpath, irregulars)
       local singular, plural = from_plural(name, irregulars)
       return entity("controller", singular, plural, ns)
     end
-    return nil
   end
 
   rest = relpath:match("^app/views/(.+)$")
   if rest then
     local ns, plural = parse_view(rest)
-    if not plural then
-      return nil
+    if plural then
+      local singular = inflector.singularize(plural, irregulars)
+      return entity("view", singular, plural, ns)
     end
-    local singular = inflector.singularize(plural, irregulars)
-    return entity("view", singular, plural, ns)
   end
 
   rest = relpath:match("^spec/models/(.+)$")
@@ -94,7 +92,6 @@ function M.detect(relpath, irregulars)
       local singular, plural = from_singular(name, irregulars)
       return entity("model_spec", singular, plural, ns)
     end
-    return nil
   end
 
   rest = relpath:match("^spec/controllers/(.+)$")
@@ -105,7 +102,6 @@ function M.detect(relpath, irregulars)
       local singular, plural = from_plural(name, irregulars)
       return entity("controller_spec", singular, plural, ns)
     end
-    return nil
   end
 
   rest = relpath:match("^spec/requests/(.+)$")
@@ -118,17 +114,31 @@ function M.detect(relpath, irregulars)
       local singular, plural = from_plural(name, irregulars)
       return entity("request_spec", singular, plural, ns)
     end
-    return nil
   end
 
   rest = relpath:match("^spec/views/(.+)$")
   if rest then
     local ns, plural = parse_view(rest)
-    if not plural then
-      return nil
+    if plural then
+      local singular = inflector.singularize(plural, irregulars)
+      return entity("view_spec", singular, plural, ns)
     end
-    local singular = inflector.singularize(plural, irregulars)
-    return entity("view_spec", singular, plural, ns)
+  end
+
+  -- Fallback: generic app/ <-> spec/ path mirroring (app/abc/xyz.rb <->
+  -- spec/abc/xyz_spec.rb). Branches above that match a prefix but not the
+  -- expected filename fall through to here. No inflection: singular and
+  -- plural are both the raw name; namespace is the dir under app/ or spec/.
+  rest = relpath:match("^app/(.+)%.rb$")
+  if rest then
+    local ns, name = split_dir(rest)
+    return entity("generic", name, name, ns)
+  end
+
+  rest = relpath:match("^spec/(.+)_spec%.rb$")
+  if rest then
+    local ns, name = split_dir(rest)
+    return entity("generic_spec", name, name, ns)
   end
 
   return nil

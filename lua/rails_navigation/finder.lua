@@ -6,7 +6,7 @@ local M = {}
 
 ---@class RailsRelatedFile
 ---@field file string absolute path
----@field label "spec"|"controller"|"model"|"view"
+---@field label "spec"|"controller"|"model"|"view"|"source"
 
 ---@param file string absolute path of the current file
 ---@return string? # absolute path of the Rails root, or nil
@@ -61,7 +61,7 @@ end
 ---@param entity RailsEntity
 ---@param root string
 ---@param current_file string absolute path, excluded from the results
----@return RailsRelatedFile[] # already in final picker order (tests, controller, model, views)
+---@return RailsRelatedFile[] # already in final picker order (tests, controller, model, views, source)
 function M.related(entity, root, current_file)
   local function model_files()
     return find_by_basename(root, "app/models", { entity.singular .. ".rb" })
@@ -85,6 +85,20 @@ function M.related(entity, root, current_file)
       })
     )
   end
+  -- Generic app/ <-> spec/ mirroring: the search is scoped to the mirrored
+  -- namespace dir (any depth below it), so a spec that lives shallower than
+  -- its source is intentionally not matched.
+  ---@param base string "app" | "spec"
+  ---@return string
+  local function mirrored_dir(base)
+    return entity.namespace == "" and base or (base .. "/" .. entity.namespace)
+  end
+  local function generic_specs()
+    return find_by_basename(root, mirrored_dir("spec"), { entity.singular .. "_spec.rb" })
+  end
+  local function generic_sources()
+    return find_by_basename(root, mirrored_dir("app"), { entity.singular .. ".rb" })
+  end
 
   ---@type { [1]: string, [2]: string[] }[]
   local groups
@@ -105,6 +119,10 @@ function M.related(entity, root, current_file)
     }
   elseif entity.type == "view_spec" then
     groups = { { "view", view_files() } }
+  elseif entity.type == "generic" then
+    groups = { { "spec", generic_specs() } }
+  elseif entity.type == "generic_spec" then
+    groups = { { "source", generic_sources() } }
   else
     groups = {}
   end
